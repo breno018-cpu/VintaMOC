@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
+import { useStore } from '@/context/StoreContext';
 import VintaMocHeader from '@/components/VintaMocHeader';
 import TacoBottomFooter from '@/components/TacoBottomFooter';
 import CartDrawer from '@/components/CartDrawer';
@@ -28,15 +29,19 @@ import VintaMocRecentSalesToast from '@/components/VintaMocRecentSalesToast';
 import CorreiosShippingCalculator from '@/components/CorreiosShippingCalculator';
 
 interface ProductDetailClientProps {
-  product: Product;
+  slug: string;
+  initialProduct: Product | null;
 }
 
-export default function ProductDetailClient({ product }: ProductDetailClientProps) {
+export default function ProductDetailClient({ slug, initialProduct }: ProductDetailClientProps) {
   const router = useRouter();
+  const { products } = useStore();
+  const product = products.find((p) => p.slug === slug) || initialProduct;
+
   const { addToCart, buyNow } = useCart();
   const [selectedImgIndex, setSelectedImgIndex] = useState(0);
-  const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || 'M');
-  const [selectedColor, setSelectedColor] = useState<string>(product.colors[0]?.name || 'Padrão');
+  const [selectedSize, setSelectedSize] = useState<string>(product?.sizes[0] || 'M');
+  const [selectedColor, setSelectedColor] = useState<string>(product?.colors[0]?.name || 'Padrão');
   const [quantity, setQuantity] = useState(1);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -55,6 +60,21 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
       date: 'Há 5 dias'
     }
   ]);
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-[#EDE6DA] text-[#141210] flex flex-col items-center justify-center p-6 text-center space-y-4 font-mono">
+        <h1 className="text-2xl font-black uppercase">Peça não encontrada</h1>
+        <p className="text-xs text-[#141210]/70">Este anúncio pode ter sido removido ou pausado no painel administrativo.</p>
+        <NextLink
+          href="/"
+          className="px-6 py-3 bg-[#141210] hover:bg-[#C8570F] text-[#EDE6DA] text-xs font-bold uppercase rounded-xs transition-colors"
+        >
+          Voltar para a Loja
+        </NextLink>
+      </div>
+    );
+  }
 
   const discountPercent = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)

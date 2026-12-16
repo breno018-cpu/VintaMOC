@@ -38,7 +38,8 @@ import {
   Users,
   Tag,
   Settings,
-  Menu
+  Menu,
+  ListOrdered
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Product, Order, CryptoCurrency, PixCryptoTreasuryConfig } from '@/types';
@@ -48,10 +49,12 @@ import AdminOverviewSection from '@/components/admin/AdminOverviewSection';
 import AdminCustomersSection from '@/components/admin/AdminCustomersSection';
 import AdminCouponsSection from '@/components/admin/AdminCouponsSection';
 import AdminSettingsSection from '@/components/admin/AdminSettingsSection';
+import AdminShelvesSection from '@/components/admin/AdminShelvesSection';
 
 type AdminTab =
   | 'overview'
   | 'products'
+  | 'shelves'
   | 'orders'
   | 'customers'
   | 'coupons'
@@ -69,6 +72,7 @@ export default function AdminPage() {
     addProduct,
     updateProduct,
     deleteProduct,
+    reorderProduct,
     syncBatchStock,
     updateOrderStatus,
     updateOrder,
@@ -721,6 +725,7 @@ export default function AdminPage() {
       group: 'Operação & Vendas',
       items: [
         { id: 'products', label: 'Anúncios & Catálogo', icon: <Layers className="w-4 h-4" />, badge: products.length },
+        { id: 'shelves', label: 'Ordem & Esteiras', icon: <ListOrdered className="w-4 h-4" /> },
         { id: 'orders', label: 'Pedidos & Despacho', icon: <ShoppingBag className="w-4 h-4" />, badge: orders.length },
         { id: 'customers', label: 'Clientes & CRM', icon: <Users className="w-4 h-4" /> }
       ]
@@ -923,6 +928,17 @@ export default function AdminPage() {
                 showToast('Estoque reposto (+20 unidades)!');
               }}
               onOpenNewProduct={() => setIsAddModalOpen(true)}
+            />
+          )}
+
+          {/* MODULE: ORDEM & ESTEIRAS (VITRINES DA HOME) */}
+          {activeTab === 'shelves' && (
+            <AdminShelvesSection
+              products={products}
+              homeSections={storeSettings.homeSections || []}
+              onReorderProduct={reorderProduct}
+              onUpdateHomeSections={(sections) => updateStoreSettings({ homeSections: sections })}
+              onNotify={showToast}
             />
           )}
 

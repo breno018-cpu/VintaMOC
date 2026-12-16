@@ -1,5 +1,4 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
 import { INITIAL_PRODUCTS } from '@/data/products';
 import ProductDetailClient from './ProductDetailClient';
 
@@ -17,11 +16,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = INITIAL_PRODUCTS.find((p) => p.slug === slug);
+  const initialProduct = INITIAL_PRODUCTS.find((p) => p.slug === slug) || null;
 
-  if (!product) {
-    notFound();
-  }
-
-  return <ProductDetailClient product={product} />;
+  return <ProductDetailClient slug={slug} initialProduct={initialProduct} />;
 }

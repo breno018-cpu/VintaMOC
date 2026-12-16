@@ -17,7 +17,7 @@ import { useStore } from '@/context/StoreContext';
 import { Product } from '@/types';
 
 export default function HomePage() {
-  const { products } = useStore();
+  const { products, storeSettings } = useStore();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('todos');
@@ -74,28 +74,39 @@ export default function HomePage() {
           10x sem juros, desconto Pix 5% e compra rápida)
           ======================================================== */}
       <main className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-12">
-        
-        {/* Catálogo Aramis posicionado imediatamente abaixo do banner carrossel */}
-        <AramisCatalogSection
-          products={products}
-          onQuickView={handleQuickView}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleSelectCategory}
-          selectedSize={selectedSize}
-          onSelectSize={setSelectedSize}
-          searchQuery={searchQuery}
-          onClearSearch={() => setSearchQuery('')}
-        />
+        {(storeSettings.homeSections || []).map((section) => {
+          if (!section.enabled) return null;
 
-        {/* Aramis / Secret Outlet Combo: Monte o Look // Leve o Conjunto */}
-        <VintaMocLookBundleSection products={products} />
+          if (section.id === 'catalog_grid') {
+            return (
+              <AramisCatalogSection
+                key="catalog_grid"
+                products={products}
+                onQuickView={handleQuickView}
+                selectedCategory={selectedCategory}
+                onSelectCategory={handleSelectCategory}
+                selectedSize={selectedSize}
+                onSelectSize={setSelectedSize}
+                searchQuery={searchQuery}
+                onClearSearch={() => setSearchQuery('')}
+              />
+            );
+          }
 
-        {/* Barra de Benefícios 6 Ícones Secret Outlet + Frete Expresso Regional */}
-        <SecretOutletBenefitsBar />
+          if (section.id === 'look_bundle') {
+            return <VintaMocLookBundleSection key="look_bundle" products={products} />;
+          }
 
-        {/* Avaliações Verificadas da Loja (4.9/5 estrelas) */}
-        <VintaMocCustomerReviews />
+          if (section.id === 'benefits_bar') {
+            return <SecretOutletBenefitsBar key="benefits_bar" />;
+          }
 
+          if (section.id === 'customer_reviews') {
+            return <VintaMocCustomerReviews key="customer_reviews" />;
+          }
+
+          return null;
+        })}
       </main>
 
       {/* ========================================================

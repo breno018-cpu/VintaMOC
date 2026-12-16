@@ -155,6 +155,13 @@ export interface Coupon {
   description?: string;
 }
 
+export interface HomeSectionConfig {
+  id: 'catalog_grid' | 'look_bundle' | 'benefits_bar' | 'customer_reviews';
+  label: string;
+  description: string;
+  enabled: boolean;
+}
+
 export interface StoreSettings {
   storeName: string;
   slogan: string;
@@ -166,4 +173,5 @@ export interface StoreSettings {
   announcementEnabled: boolean;
   announcementText: string;
   pixDiscountPercent: number;
+  homeSections: HomeSectionConfig[];
 }

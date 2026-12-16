@@ -12,6 +12,7 @@ interface StoreContextType {
   addProduct: (product: Omit<Product, 'id'>) => void;
   updateProduct: (id: string, updated: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
+  reorderProduct: (id: string, direction: 'up' | 'down' | 'top') => void;
   syncBatchStock: (updates: { id: string; stockQuantity: number; lastBlingSync?: string }[]) => void;
   addOrder: (order: Order) => void;
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
@@ -58,7 +59,33 @@ const DEFAULT_STORE_SETTINGS: StoreSettings = {
   freeShippingThreshold: 299,
   announcementEnabled: true,
   announcementText: 'FRETE GRÁTIS ACIMA DE R$ 299 • 5% OFF NO PIX OFICIAL',
-  pixDiscountPercent: 5
+  pixDiscountPercent: 5,
+  homeSections: [
+    {
+      id: 'catalog_grid',
+      label: 'Esteira Principal: Catálogo & Destaque Editorial',
+      description: 'Filtros por categoria/tamanho, peça flagship em destaque e grade completa de produtos.',
+      enabled: true
+    },
+    {
+      id: 'look_bundle',
+      label: 'Esteira Combo: Monte o Look Completo (10% OFF)',
+      description: 'Vitrine de combinação de peças com desconto automático no conjunto.',
+      enabled: true
+    },
+    {
+      id: 'benefits_bar',
+      label: 'Faixa de Benefícios & Frete Expresso',
+      description: 'Ícones de confiança, envio rápido, parcelamento sem juros e desconto Pix.',
+      enabled: true
+    },
+    {
+      id: 'customer_reviews',
+      label: 'Esteira de Avaliações Verificadas (4.9/5)',
+      description: 'Depoimentos reais e prova social de clientes da VintaMOC.',
+      enabled: true
+    }
+  ]
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -145,10 +172,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedProducts) {
         const parsed: Product[] = JSON.parse(savedProducts);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const map = new Map<string, Product>();
-          INITIAL_PRODUCTS.forEach(p => map.set(p.id, p));
-          parsed.forEach(p => map.set(p.id, { ...map.get(p.id), ...p }));
-          setProducts(Array.from(map.values()));
+          // Preserva exatamente a ordem personalizada salva pelo Admin
+          const initialMap = new Map<string, Product>(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+          const ordered: Product[] = parsed.map((p) => ({
+            ...(initialMap.get(p.id) || ({} as Product)),
+            ...p
+          }));
+          setProducts(ordered);
         } else {
           setProducts(INITIAL_PRODUCTS);
         }
@@ -166,7 +196,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       const savedSettings = localStorage.getItem('vintamoc_store_settings');
       if (savedSettings) {
-        setStoreSettings({ ...DEFAULT_STORE_SETTINGS, ...JSON.parse(savedSettings) });
+        const parsedSettings = JSON.parse(savedSettings);
+        setStoreSettings({
+          ...DEFAULT_STORE_SETTINGS,
+          ...parsedSettings,
+          homeSections:
+            Array.isArray(parsedSettings.homeSections) && parsedSettings.homeSections.length > 0
+              ? parsedSettings.homeSections
+              : DEFAULT_STORE_SETTINGS.homeSections
+        });
       }
     } catch {
       setProducts(INITIAL_PRODUCTS);
@@ -229,6 +267,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const deleteProduct = (id: string) => {
     setProducts((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const reorderProduct = (id: string, direction: 'up' | 'down' | 'top') => {
+    setProducts((prev) => {
+      const idx = prev.findIndex((p) => p.id === id);
+      if (idx === -1) return prev;
+      const next = [...prev];
+      if (direction === 'top') {
+        if (idx === 0) return prev;
+        const [item] = next.splice(idx, 1);
+        return [item, ...next];
+      }
+      if (direction === 'up' && idx > 0) {
+        [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+        return next;
+      }
+      if (direction === 'down' && idx < next.length - 1) {
+        [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+        return next;
+      }
+      return prev;
+    });
   };
 
   const syncBatchStock = (updates: { id: string; stockQuantity: number; lastBlingSync?: string }[]) => {
@@ -345,6 +405,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         addProduct,
         updateProduct,
         deleteProduct,
+        reorderProduct,
         syncBatchStock,
         addOrder,
         updateOrderStatus,
