@@ -284,6 +284,7 @@ export default function AramisCatalogSection({
     const colorIndex = selectedProductColors[product.id] || 0;
     const colorName = product.colors[colorIndex]?.name || 'Padrão';
     buyNow(product, size, colorName, 1);
+    router.push('/checkout');
   };
 
   const handleSaveFavorite = (product: Product, e: React.MouseEvent) => {
