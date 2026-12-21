@@ -166,52 +166,92 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Hidrata do banco no servidor (Supabase ou JSON local) com fallback imediato em localStorage
   useEffect(() => {
-    try {
-      const savedProducts = localStorage.getItem('vintamoc_products_v4');
-      if (savedProducts) {
-        const parsed: Product[] = JSON.parse(savedProducts);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Preserva exatamente a ordem personalizada salva pelo Admin
-          const initialMap = new Map<string, Product>(INITIAL_PRODUCTS.map((p) => [p.id, p]));
-          const ordered: Product[] = parsed.map((p) => ({
-            ...(initialMap.get(p.id) || ({} as Product)),
-            ...p
-          }));
-          setProducts(ordered);
-        } else {
-          setProducts(INITIAL_PRODUCTS);
+    let active = true;
+
+    const loadInitial = async () => {
+      try {
+        const res = await fetch('/api/store', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (active && data.success) {
+            if (Array.isArray(data.products) && data.products.length > 0) {
+              setProducts(data.products);
+            }
+            if (Array.isArray(data.orders)) {
+              setOrders(data.orders);
+            }
+            if (Array.isArray(data.coupons)) {
+              setCoupons(data.coupons);
+            }
+            if (data.storeSettings) {
+              setStoreSettings({
+                ...DEFAULT_STORE_SETTINGS,
+                ...data.storeSettings,
+                homeSections:
+                  Array.isArray(data.storeSettings.homeSections) && data.storeSettings.homeSections.length > 0
+                    ? data.storeSettings.homeSections
+                    : DEFAULT_STORE_SETTINGS.homeSections
+              });
+            }
+            setIsLoaded(true);
+            return;
+          }
         }
-      } else {
-        setProducts(INITIAL_PRODUCTS);
-        localStorage.setItem('vintamoc_products_v4', JSON.stringify(INITIAL_PRODUCTS));
+      } catch {
+        // Fallback offline para localStorage
       }
-      const savedOrders = localStorage.getItem('vintamoc_orders');
-      if (savedOrders) {
-        setOrders(JSON.parse(savedOrders));
+
+      try {
+        const savedProducts = localStorage.getItem('vintamoc_products_v4');
+        if (savedProducts) {
+          const parsed: Product[] = JSON.parse(savedProducts);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const initialMap = new Map<string, Product>(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+            const ordered: Product[] = parsed.map((p) => ({
+              ...(initialMap.get(p.id) || ({} as Product)),
+              ...p
+            }));
+            if (active) setProducts(ordered);
+          }
+        }
+        const savedOrders = localStorage.getItem('vintamoc_orders');
+        if (savedOrders && active) setOrders(JSON.parse(savedOrders));
+        const savedCoupons = localStorage.getItem('vintamoc_coupons');
+        if (savedCoupons && active) setCoupons(JSON.parse(savedCoupons));
+        const savedSettings = localStorage.getItem('vintamoc_store_settings');
+        if (savedSettings && active) {
+          const parsedSettings = JSON.parse(savedSettings);
+          setStoreSettings({
+            ...DEFAULT_STORE_SETTINGS,
+            ...parsedSettings,
+            homeSections:
+              Array.isArray(parsedSettings.homeSections) && parsedSettings.homeSections.length > 0
+                ? parsedSettings.homeSections
+                : DEFAULT_STORE_SETTINGS.homeSections
+          });
+        }
+      } catch {
+        // ignore
+      } finally {
+        if (active) setIsLoaded(true);
       }
-      const savedCoupons = localStorage.getItem('vintamoc_coupons');
-      if (savedCoupons) {
-        setCoupons(JSON.parse(savedCoupons));
-      }
-      const savedSettings = localStorage.getItem('vintamoc_store_settings');
-      if (savedSettings) {
-        const parsedSettings = JSON.parse(savedSettings);
-        setStoreSettings({
-          ...DEFAULT_STORE_SETTINGS,
-          ...parsedSettings,
-          homeSections:
-            Array.isArray(parsedSettings.homeSections) && parsedSettings.homeSections.length > 0
-              ? parsedSettings.homeSections
-              : DEFAULT_STORE_SETTINGS.homeSections
-        });
-      }
-    } catch {
-      setProducts(INITIAL_PRODUCTS);
-    } finally {
-      setIsLoaded(true);
-    }
+    };
+
+    loadInitial();
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const syncPatchToServer = (patch: Record<string, unknown>) => {
+    fetch('/api/store', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch)
+    }).catch(() => {});
+  };
 
   useEffect(() => {
     if (isLoaded) {
@@ -256,17 +296,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addProduct = (newProd: Omit<Product, 'id'>) => {
     const id = `vm-${Date.now().toString().slice(-4)}`;
     const product: Product = { ...newProd, id };
-    setProducts((prev) => [product, ...prev]);
+    setProducts((prev) => {
+      const next = [product, ...prev];
+      syncPatchToServer({ products: next });
+      return next;
+    });
   };
 
   const updateProduct = (id: string, updated: Partial<Product>) => {
-    setProducts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...updated } : item))
-    );
+    setProducts((prev) => {
+      const next = prev.map((item) => (item.id === id ? { ...item, ...updated } : item));
+      syncPatchToServer({ products: next });
+      return next;
+    });
   };
 
   const deleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((item) => item.id !== id));
+    setProducts((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      syncPatchToServer({ products: next });
+      return next;
+    });
   };
 
   const reorderProduct = (id: string, direction: 'up' | 'down' | 'top') => {
@@ -277,14 +327,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (direction === 'top') {
         if (idx === 0) return prev;
         const [item] = next.splice(idx, 1);
-        return [item, ...next];
+        const reordered = [item, ...next];
+        syncPatchToServer({ products: reordered });
+        return reordered;
       }
       if (direction === 'up' && idx > 0) {
         [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+        syncPatchToServer({ products: next });
         return next;
       }
       if (direction === 'down' && idx < next.length - 1) {
         [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+        syncPatchToServer({ products: next });
         return next;
       }
       return prev;
@@ -293,8 +347,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const syncBatchStock = (updates: { id: string; stockQuantity: number; lastBlingSync?: string }[]) => {
     const updateMap = new Map(updates.map(u => [u.id, u]));
-    setProducts((prev) =>
-      prev.map((item) => {
+    setProducts((prev) => {
+      const next = prev.map((item) => {
         const match = updateMap.get(item.id);
         if (match) {
           return {
@@ -305,24 +359,49 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
         }
         return item;
-      })
-    );
+      });
+      syncPatchToServer({ products: next });
+      return next;
+    });
   };
 
   const addOrder = (order: Order) => {
     setOrders((prev) => [order, ...prev]);
+    // Persiste o pedido no servidor (endpoint público de checkout)
+    syncPatchToServer({ action: 'create_order', order });
+    // Dispara e-mail transacional de confirmação do pedido
+    fetch('/api/notifications/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event: 'order_created', order })
+    }).catch(() => {});
   };
 
   const updateOrderStatus = (orderId: string, status: Order['status']) => {
-    setOrders((prev) =>
-      prev.map((ord) => (ord.id === orderId ? { ...ord, status } : ord))
-    );
+    setOrders((prev) => {
+      const next = prev.map((ord) => (ord.id === orderId ? { ...ord, status } : ord));
+      syncPatchToServer({ orders: next });
+      const target = next.find((o) => o.id === orderId);
+      if (target && (status === 'pago' || status === 'enviado')) {
+        fetch('/api/notifications/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            event: status === 'pago' ? 'payment_confirmed' : 'order_shipped',
+            order: target
+          })
+        }).catch(() => {});
+      }
+      return next;
+    });
   };
 
   const updateOrder = (orderId: string, updated: Partial<Order>) => {
-    setOrders((prev) =>
-      prev.map((ord) => (ord.id === orderId ? { ...ord, ...updated } : ord))
-    );
+    setOrders((prev) => {
+      const next = prev.map((ord) => (ord.id === orderId ? { ...ord, ...updated } : ord));
+      syncPatchToServer({ orders: next });
+      return next;
+    });
   };
 
   const importFromMercadoLivre = (
@@ -367,7 +446,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       mercadoLivreSales: 150
     };
 
-    setProducts((prev) => [newProd, ...prev]);
+    setProducts((prev) => {
+      const next = [newProd, ...prev];
+      syncPatchToServer({ products: next });
+      return next;
+    });
   };
 
   const addCoupon = (newCoupon: Omit<Coupon, 'id' | 'usageCount' | 'createdAt'>) => {
@@ -378,21 +461,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       usageCount: 0,
       createdAt: new Date().toISOString()
     };
-    setCoupons((prev) => [coupon, ...prev]);
+    setCoupons((prev) => {
+      const next = [coupon, ...prev];
+      syncPatchToServer({ coupons: next });
+      return next;
+    });
   };
 
   const toggleCoupon = (id: string) => {
-    setCoupons((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c))
-    );
+    setCoupons((prev) => {
+      const next = prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c));
+      syncPatchToServer({ coupons: next });
+      return next;
+    });
   };
 
   const deleteCoupon = (id: string) => {
-    setCoupons((prev) => prev.filter((c) => c.id !== id));
+    setCoupons((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      syncPatchToServer({ coupons: next });
+      return next;
+    });
   };
 
   const updateStoreSettings = (updated: Partial<StoreSettings>) => {
-    setStoreSettings((prev) => ({ ...prev, ...updated }));
+    setStoreSettings((prev) => {
+      const next = { ...prev, ...updated };
+      syncPatchToServer({ storeSettings: next });
+      return next;
+    });
   };
 
   return (

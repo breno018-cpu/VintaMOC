@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { isAdminRequestAuthenticated } from '@/services/adminAuthService';
+import { uploadImageToSupabaseStorage } from '@/services/databaseService';
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = isAdminRequestAuthenticated(req);
+    if (!auth.valid) {
+      return NextResponse.json(
+        { success: false, error: 'Acesso negado. Faça login como administrador para enviar imagens.' },
+        { status: 401 }
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
 
@@ -41,12 +51,30 @@ export async function POST(req: NextRequest) {
       .slice(0, 30);
     const filename = `anuncio-${safeBase}-${Date.now()}.${ext}`;
 
+    // 1. Tenta Supabase Storage se configurado em produção
+    const cloudUrl = await uploadImageToSupabaseStorage({
+      filename,
+      buffer,
+      contentType: file.type
+    });
+
+    if (cloudUrl) {
+      return NextResponse.json({
+        success: true,
+        storage: 'supabase',
+        url: cloudUrl,
+        filename
+      });
+    }
+
+    // 2. Fallback local (public/uploads)
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
     await mkdir(uploadsDir, { recursive: true });
     await writeFile(path.join(uploadsDir, filename), buffer);
 
     return NextResponse.json({
       success: true,
+      storage: 'local',
       url: `/uploads/${filename}`,
       filename
     });

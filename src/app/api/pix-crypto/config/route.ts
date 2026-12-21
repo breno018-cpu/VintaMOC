@@ -5,6 +5,7 @@ import {
   listSettlements
 } from '@/services/pixToCryptoService';
 import { getLiveCryptoRates, CRYPTO_NETWORKS } from '@/services/cryptoPaymentService';
+import { isAdminRequestAuthenticated } from '@/services/adminAuthService';
 import { CryptoCurrency } from '@/types';
 
 export async function GET() {
@@ -31,6 +32,14 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = isAdminRequestAuthenticated(req);
+    if (!auth.valid) {
+      return NextResponse.json(
+        { success: false, error: 'Não autorizado. Faça login como administrador.' },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const validCurrencies: CryptoCurrency[] = ['USDT', 'BTC', 'ETH', 'SOL'];
 

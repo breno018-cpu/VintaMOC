@@ -232,24 +232,33 @@ export default function AdminPage() {
 
   // Check login on mount
   useEffect(() => {
-    try {
-      const savedAuth = localStorage.getItem('vintamoc_admin_session');
-      if (savedAuth === 'true') {
-        setIsAuthenticated(true);
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/auth/session', { cache: 'no-store' });
+        const data = await res.json();
+        if (active && data.authenticated) {
+          setIsAuthenticated(true);
+        }
+      } catch {
+        // ignore network error
+      } finally {
+        if (active) setAuthChecked(true);
       }
-      const savedKey = localStorage.getItem('vintamoc_bling_api_key');
-      if (savedKey) {
-        setBlingApiKey(savedKey);
+
+      try {
+        const savedKey = localStorage.getItem('vintamoc_bling_api_key');
+        if (savedKey) setBlingApiKey(savedKey);
+        const savedSync = localStorage.getItem('vintamoc_last_bling_sync');
+        if (savedSync) setLastBlingSyncTime(savedSync);
+      } catch {
+        // ignore
       }
-      const savedSync = localStorage.getItem('vintamoc_last_bling_sync');
-      if (savedSync) {
-        setLastBlingSyncTime(savedSync);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setAuthChecked(true);
-    }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const showToast = (msg: string) => {
@@ -257,36 +266,60 @@ export default function AdminPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
 
-    // Credenciais administrativas VintaMOC (ou acesso rápido)
-    if (
-      (loginEmail === 'admin@vintamoc.com.br' && loginPassword === 'vintamoc2026') ||
-      loginPassword === 'admin123' ||
-      loginEmail === 'demo@vintamoc.com.br'
-    ) {
-      setIsAuthenticated(true);
-      if (rememberMe) {
-        localStorage.setItem('vintamoc_admin_session', 'true');
+    try {
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: loginEmail, password: loginPassword })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsAuthenticated(true);
+        showToast('Sessão administrativa autenticada (Cookie HttpOnly seguro).');
+      } else {
+        setLoginError(data.error || 'Credenciais incorretas.');
       }
-      showToast('Login administrativo autorizado com sucesso.');
-    } else {
-      setLoginError('Credenciais incorretas. Use admin@vintamoc.com.br / vintamoc2026');
+    } catch {
+      setLoginError('Falha ao conectar ao servidor de autenticação.');
     }
   };
 
-  const handleQuickDemoLogin = () => {
-    setIsAuthenticated(true);
-    localStorage.setItem('vintamoc_admin_session', 'true');
-    showToast('Acesso de demonstração liberado como Administrador.');
+  const handleQuickDemoLogin = async () => {
+    setLoginError('');
+    try {
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: loginEmail || 'admin@vintamoc.com.br',
+          password: loginPassword || 'vintamoc2026'
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsAuthenticated(true);
+        showToast('Sessão autenticada como Administrador Master.');
+      } else {
+        setLoginError(data.error || 'Acesso rápido indisponível em produção (digite sua senha).');
+      }
+    } catch {
+      setLoginError('Erro ao autenticar no servidor.');
+    }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore
+    }
     setIsAuthenticated(false);
-    localStorage.removeItem('vintamoc_admin_session');
-    showToast('Sessão encerrada com sucesso.');
+    setLoginPassword('');
+    showToast('Sessão encerrada com segurança.');
   };
 
   // KPIs
