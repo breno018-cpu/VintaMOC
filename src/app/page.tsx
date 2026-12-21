@@ -11,7 +11,6 @@ import MercadoLivreProductModal from '@/components/MercadoLivreProductModal';
 import CartDrawer from '@/components/CartDrawer';
 import FavoritesDrawer from '@/components/FavoritesDrawer';
 import VintaMocWhatsAppFloat from '@/components/VintaMocWhatsAppFloat';
-import VintaMocRecentSalesToast from '@/components/VintaMocRecentSalesToast';
 import VintaMocMobileBottomNav from '@/components/VintaMocMobileBottomNav';
 import { useStore } from '@/context/StoreContext';
 import { Product } from '@/types';
@@ -50,7 +49,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EDE6DA] bg-grain text-[#141210] flex flex-col justify-between font-sans selection:bg-[#C8570F] selection:text-[#EDE6DA]">
+    <div className="min-h-screen bg-[#EDE6DA] bg-grain text-[#141210] flex flex-col justify-between font-sans selection:bg-[#C8570F] selection:text-[#EDE6DA] pb-16 md:pb-0">
       
       {/* ========================================================
           1. PARTE DE CIMA COMPLETA: SECRET OUTLET
@@ -73,7 +72,7 @@ export default function HomePage() {
           troca de foto no hover, flag VINTAMOC, badge de desconto,
           10x sem juros, desconto Pix 5% e compra rápida)
           ======================================================== */}
-      <main className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-12">
+      <main className="max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 w-full space-y-8 sm:space-y-12">
         {(storeSettings.homeSections || []).map((section) => {
           if (!section.enabled) return null;
 
@@ -120,7 +119,6 @@ export default function HomePage() {
       <CartDrawer />
       <FavoritesDrawer />
       <VintaMocWhatsAppFloat />
-      <VintaMocRecentSalesToast />
       <VintaMocMobileBottomNav />
 
       {/* Modal Técnico do Produto */}

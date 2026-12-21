@@ -1,88 +1,77 @@
 'use client';
 
 import React from 'react';
-import { Star, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Star, CheckCircle2 } from 'lucide-react';
 
 export default function VintaMocCustomerReviews() {
   const reviews = [
     {
-      name: 'Gabriel S. Monteiro',
+      name: 'Gabriel Monteiro',
       city: 'São Paulo, SP',
       item: 'Camiseta Boxy 260g Acid Wash (G)',
       rating: 5,
       date: 'Há 2 dias',
       comment:
-        'A melhor camiseta que já comprei no Brasil. A gola de 3cm não deforma de jeito nenhum após lavar e a malha é pesada de verdade, com caimento reto idêntico aos streetwear gringos.'
+        'A gola de 3cm não deforma depois de lavar e a malha é pesada de verdade. Caimento reto exatamente como eu procurava.'
     },
     {
-      name: 'Lucas V. Peixoto',
+      name: 'Lucas Peixoto',
       city: 'Belo Horizonte, MG',
-      item: 'Moletom Boxy Cut 400g Felpado (M)',
+      item: 'Moletom Boxy Cut 400g (M)',
       rating: 5,
       date: 'Há 5 dias',
       comment:
-        'O moletom de 400g é uma armadura. Capuz estruturado que para em pé sem cordão fino e o acabamento dos punhos é absurdo de reforçado. Envio FULL chegou em 24h.'
+        'O moletom de 400g tem uma estrutura ótima, o capuz fica armado sem precisar de cordão fino e os punhos são bem firmes.'
     },
     {
-      name: 'Matheus R. Silveira',
+      name: 'Matheus Silveira',
       city: 'Montes Claros, MG',
       item: 'Calça Cargo Sarja Pesada (42)',
       rating: 5,
       date: 'Há 1 semana',
       comment:
-        'Orgulho de ver uma marca de Montes Claros entregando esse nível de alfaiataria urbana. O corte wide leg da cargo veste perfeitamente com tênis chunky.'
+        'Acabamento excelente e sarja bem encorpada. A modelagem wide leg cai muito bem com tênis mais largo.'
     },
     {
-      name: 'Thiago F. Castilho',
+      name: 'Thiago Castilho',
       city: 'Curitiba, PR',
-      item: 'Camiseta Heavyweight Mockneck (GG)',
+      item: 'Camiseta Mockneck 280g (GG)',
       rating: 5,
       date: 'Há 1 semana',
       comment:
-        'Comprei pelo provador e o guia de caimento foi certeiro. Tecido encorpado, zero transparência no sol e o tom bone white cru é lindo demais.'
+        'Segui a tabela de medidas e vestiu certinho. Tecido zero transparente e a cor off-white cru pessoalmente é ainda melhor.'
     }
   ];
 
   return (
-    <section className="w-full bg-[#EDE6DA]/40 border border-[#B5AA9C]/40 rounded-xs p-6 sm:p-10 shadow-2xs space-y-8">
-      
-      {/* Header with overall rating */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#B5AA9C]/40 pb-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#C8570F]" />
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#A89F82] font-bold">
-              LOJA CONFIÁVEL &bull; AVALIAÇÕES VERIFICADAS
-            </span>
-          </div>
-          <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#141210] font-sans tracking-tight">
-            QUEM USA VINTAMOC APROVA O PESO
+    <section className="w-full space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#A89F82] font-bold block mb-1">
+            Avaliações de Clientes
+          </span>
+          <h3 className="text-xl sm:text-2xl font-black uppercase text-[#141210] font-sans tracking-tight">
+            Quem veste VintaMOC
           </h3>
-          <p className="text-xs text-[#141210]/70 font-mono">
-            Mais de 1.400 clientes satisfeitos em todo o Brasil &bull; Nota média 4.9/5
-          </p>
         </div>
 
-        {/* Big Star Badge */}
-        <div className="flex items-center gap-3 bg-white border border-[#B5AA9C]/40 px-4 py-3 rounded-xs shadow-2xs self-start sm:self-auto font-mono">
-          <div className="text-right">
-            <span className="text-2xl font-black text-[#141210] leading-none">4.9</span>
-            <span className="text-[10px] text-[#A89F82] block">de 5.0 estrelas</span>
-          </div>
+        <div className="inline-flex items-center gap-2.5 bg-white border border-[#B5AA9C]/40 px-3.5 py-2 rounded-lg self-start sm:self-auto font-mono">
+          <span className="text-lg font-black text-[#141210]">4.9</span>
           <div className="flex gap-0.5 text-[#C8570F]">
             {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-4 h-4 fill-[#C8570F] text-[#C8570F]" />
+              <Star key={i} className="w-3.5 h-3.5 fill-[#C8570F] text-[#C8570F]" />
             ))}
           </div>
+          <span className="text-[10px] text-[#141210]/60">(+1.400 avaliações)</span>
         </div>
       </div>
 
-      {/* Grid of Verified Customer Reviews */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Mobile horizontal swipe carousel / Desktop 4-col grid */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible scrollbar-none">
         {reviews.map((r, idx) => (
           <div
             key={idx}
-            className="bg-white border border-[#B5AA9C]/40 p-5 rounded-xs space-y-3 flex flex-col justify-between shadow-2xs hover:border-[#C8570F] transition-colors"
+            className="min-w-[260px] sm:min-w-0 snap-start bg-white border border-[#B5AA9C]/40 p-4 sm:p-5 rounded-xl space-y-3 flex flex-col justify-between"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -91,28 +80,27 @@ export default function VintaMocCustomerReviews() {
                     <Star key={i} className="w-3 h-3 fill-[#C8570F] text-[#C8570F]" />
                   ))}
                 </div>
-                <span className="text-[10px] font-mono text-[#A89F82]">{r.date}</span>
+                <span className="text-[10px] font-mono text-[#141210]/50">{r.date}</span>
               </div>
 
-              <p className="text-xs text-[#141210] font-sans leading-relaxed italic">
+              <p className="text-xs sm:text-[13px] text-[#141210]/85 font-sans leading-relaxed">
                 &ldquo;{r.comment}&rdquo;
               </p>
             </div>
 
-            <div className="pt-3 border-t border-[#B5AA9C]/30 text-[11px] font-mono">
+            <div className="pt-3 border-t border-[#EDE6DA] text-[11px] font-mono">
               <div className="flex items-center gap-1 font-bold text-[#141210]">
                 <span>{r.name}</span>
                 <CheckCircle2 className="w-3 h-3 text-[#C8570F]" />
               </div>
-              <span className="text-[10px] text-[#A89F82] block">{r.city}</span>
-              <span className="text-[10px] text-[#141210]/60 block truncate font-sans">
-                Comprou: {r.item}
+              <span className="text-[10px] text-[#141210]/55 block">{r.city}</span>
+              <span className="text-[10px] text-[#141210]/65 block truncate font-sans mt-0.5">
+                {r.item}
               </span>
             </div>
           </div>
         ))}
       </div>
-
     </section>
   );
 }

@@ -270,45 +270,40 @@ export default function SecretOutletTop({
           ======================================================== */}
       <div className="w-full">
         {/* ========================================================
-            1. SECRET OUTLET TOP NOTIFICATION BAR (BLACK FREE DAY)
+            1. TOP BAR EDITORIAL
             ======================================================== */}
-        <div className="bg-[#141210] text-[#EDE6DA] text-[11px] font-sans py-2 px-4 sm:px-8 border-b border-[#B5AA9C]/30">
-          <div className="max-w-[1560px] mx-auto flex items-center justify-between">
+        <div className="bg-[#141210] text-[#EDE6DA] text-[11px] font-sans py-1.5 sm:py-2 px-3 sm:px-8 border-b border-[#2D2A26]">
+          <div className="max-w-[1560px] mx-auto flex items-center justify-between gap-2">
             
-            <div className="text-left font-bold text-xs flex items-center gap-2">
-              <span className="hidden sm:inline text-[#B5AA9C]">(38) 99874-5210</span>
-              <span className="hidden sm:inline text-neutral-700">|</span>
+            <div className="hidden md:flex items-center gap-2 text-left font-medium text-xs">
+              <span className="text-[#B5AA9C]">(38) 99874-5210</span>
+              <span className="text-neutral-700">|</span>
               <button
                 onClick={() => setCuponsModalOpen(true)}
                 className="inline-flex items-center gap-1 text-[#C8570F] hover:underline font-mono text-[11px] cursor-pointer"
               >
                 <Tag className="w-3 h-3 text-[#C8570F]" />
-                <span>CUPOM: FREEDAY</span>
+                <span>CUPOM: VINTA10</span>
               </button>
             </div>
 
             {storeSettings?.announcementEnabled !== false && (
-              <div className="text-center font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 truncate px-2">
-                <span className="w-2 h-2 rounded-full bg-[#C8570F] animate-pulse inline-block shrink-0" />
+              <div className="text-center font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 truncate flex-1 md:flex-initial">
                 <span className="text-[#EDE6DA] truncate">
                   {storeSettings?.announcementText || 'FRETE GRÁTIS ACIMA DE R$ 299 • 5% OFF NO PIX OFICIAL'}
                 </span>
               </div>
             )}
 
-            <div className="flex items-center gap-3 sm:gap-4 text-xs font-medium shrink-0">
-              <button
-                onClick={() => setFitGuideOpen(true)}
-                className="hidden lg:flex items-center gap-1 text-[#B5AA9C] hover:text-[#EDE6DA] transition-colors cursor-pointer"
-              >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>Atendimento</span>
-              </button>
-              <span className="hidden lg:inline text-neutral-600">|</span>
+            <div className="hidden sm:flex items-center gap-3 text-xs font-medium shrink-0">
+              <Link href="/duvidas" className="hidden lg:inline text-[#B5AA9C] hover:text-[#EDE6DA] transition-colors">
+                Ajuda
+              </Link>
+              <span className="hidden lg:inline text-neutral-700">|</span>
               <Link href="/rastreio" className="text-[#B5AA9C] hover:text-[#EDE6DA] transition-colors">
                 Rastrear
               </Link>
-              <span className="text-neutral-600">|</span>
+              <span className="text-neutral-700">|</span>
               <Link
                 href="/admin"
                 className="inline-flex items-center gap-1 text-[#C8570F] hover:text-[#EDE6DA] font-mono font-bold transition-colors"
@@ -323,10 +318,10 @@ export default function SecretOutletTop({
         </div>
 
         {/* ========================================================
-            2. SECRET OUTLET MAIN HEADER (WHITE + ROUNDED PILL SEARCH)
+            2. MAIN HEADER (STICKY NO MOBILE)
             ======================================================== */}
-        <header className="bg-[#EDE6DA]/95 backdrop-blur-md border-b border-[#B5AA9C]/40 transition-all shadow-xs">
-          <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+        <header className="sticky top-0 z-30 bg-[#EDE6DA]/95 backdrop-blur-md border-b border-[#B5AA9C]/40 transition-all">
+          <div className="max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
             <div className="flex items-center justify-between gap-4 sm:gap-8">
               
               {/* Logo (Secret Outlet style lettering) */}
@@ -442,27 +437,34 @@ export default function SecretOutletTop({
 
             </div>
 
-            {/* Mobile Search Row (Pill input visible on < md) */}
-            <div className="pt-2 pb-1 md:hidden">
+            {/* Mobile Search Row (Clean native-like search input on < md) */}
+            <div className="pt-2 pb-0.5 md:hidden">
               <form onSubmit={handleSearchSubmit} className="relative">
+                <Search className="w-4 h-4 text-[#141210]/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Olá, o que você procura? (Camisetas, Moletons...)"
+                  placeholder="Buscar camisetas, moletons, calças..."
                   value={searchQuery}
                   onChange={(e) => {
                     const val = e.target.value;
                     setSearchQuery(val);
                     if (onSearchChange) onSearchChange(val);
                   }}
-                  className="w-full bg-neutral-100/90 border border-neutral-300 text-neutral-900 placeholder-neutral-400 text-xs py-2.5 pl-4 pr-10 rounded-full focus:outline-none focus:border-black transition-all"
+                  className="w-full bg-white border border-[#B5AA9C]/60 text-[#141210] placeholder-[#141210]/45 text-sm py-2.5 pl-10 pr-10 rounded-full focus:outline-none focus:border-[#141210] transition-colors"
                 />
-                <button
-                  type="submit"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-700 hover:text-black cursor-pointer"
-                  aria-label="Buscar"
-                >
-                  <Search className="w-4 h-4" />
-                </button>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      if (onSearchChange) onSearchChange('');
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#141210]/50 hover:text-[#141210] cursor-pointer"
+                    aria-label="Limpar busca"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </form>
             </div>
 
@@ -591,12 +593,12 @@ export default function SecretOutletTop({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
       >
-        {/* Height: Compact editorial streetwear banner height */}
-        <div className="relative w-full h-[340px] sm:h-[380px] md:h-[430px] lg:h-[460px] xl:h-[500px] overflow-hidden">
+        {/* Height: Compact, mobile-first editorial streetwear banner */}
+        <div className="relative w-full h-[290px] sm:h-[360px] md:h-[430px] lg:h-[480px] overflow-hidden">
           
-          {/* Orange Vertical ESQUENTA Ribbon */}
-          <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-24 bg-[#C8570F] z-20 flex items-center justify-center pointer-events-none shadow-2xl">
-            <span className="transform -rotate-90 text-[#EDE6DA] font-black text-xl sm:text-4xl md:text-5xl tracking-tight uppercase whitespace-nowrap font-sans">
+          {/* Orange Vertical Ribbon (Desktop only so mobile keeps 100% width) */}
+          <div className="hidden md:flex absolute top-0 bottom-0 left-0 w-16 lg:w-20 bg-[#C8570F] z-20 items-center justify-center pointer-events-none">
+            <span className="transform -rotate-90 text-[#EDE6DA] font-black text-3xl lg:text-4xl tracking-tight uppercase whitespace-nowrap font-sans">
               {bannerSlides[currentSlideIndex].ribbonText || 'ESQUENTA'}
             </span>
           </div>
@@ -641,31 +643,31 @@ export default function SecretOutletTop({
                   {/* High Contrast Gradient */}
                   <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/60 to-black/65" />
 
-                  {/* Slide Content: Left Text + Right Huge Price */}
-                  <div className="relative z-10 max-w-[1560px] mx-auto h-full px-4 sm:px-8 pl-16 sm:pl-28 md:pl-32 lg:pl-36 flex flex-col md:flex-row md:items-center justify-center md:justify-between gap-4 sm:gap-10 py-6 sm:py-12">
+                  {/* Slide Content: Left Text + Right Price */}
+                  <div className="relative z-10 max-w-[1560px] mx-auto h-full px-5 sm:px-8 md:pl-24 lg:pl-28 flex flex-col md:flex-row md:items-center justify-center md:justify-between gap-3 sm:gap-8 py-5 sm:py-10">
                     
                     {/* Left Side: Brand, Badge, Title, Subtitle, and Buttons */}
-                    <div className="space-y-2 sm:space-y-4 max-w-2xl">
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                        <span className="text-xs sm:text-sm md:text-base font-black uppercase text-white font-sans tracking-wider block">
+                    <div className="space-y-1.5 sm:space-y-3 max-w-xl">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] sm:text-xs font-mono font-bold uppercase text-[#EDE6DA]/85 tracking-widest block">
                           {slide.brand}
                         </span>
                         {slide.badge && (
-                          <span className="px-2.5 py-0.5 sm:py-1 rounded-xs bg-[#C8570F]/20 border border-[#C8570F]/40 text-[#C8570F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider">
+                          <span className="px-2 py-0.5 rounded-xs bg-[#C8570F] text-[#EDE6DA] text-[9.5px] sm:text-[11px] font-mono font-bold uppercase tracking-wider">
                             {slide.badge}
                           </span>
                         )}
                       </div>
 
-                      <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight text-white font-sans leading-[0.95]">
+                      <h1 className="text-2xl sm:text-4xl lg:text-5xl xl:text-6xl font-black uppercase tracking-tight text-white font-sans leading-[0.98]">
                         {slide.title}
                       </h1>
 
-                      <p className="text-xs sm:text-base lg:text-lg text-neutral-300 font-sans font-normal leading-relaxed max-w-xl">
+                      <p className="text-xs sm:text-sm lg:text-base text-neutral-300 font-sans font-normal leading-relaxed max-w-lg line-clamp-2 sm:line-clamp-none">
                         {slide.subtitle}
                       </p>
 
-                      <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-3">
+                      <div className="pt-2 sm:pt-3 flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -673,10 +675,10 @@ export default function SecretOutletTop({
                             onSelectCategory(slide.category);
                             scrollToCatalog();
                           }}
-                          className="px-6 sm:px-8 py-2.5 sm:py-3.5 bg-[#C8570F] hover:bg-[#D96516] text-[#EDE6DA] font-black text-xs sm:text-sm md:text-base uppercase tracking-wider rounded-full transition-all shadow-xl flex items-center gap-2 cursor-pointer transform hover:scale-105 active:scale-95"
+                          className="px-5 sm:px-7 py-2.5 sm:py-3 bg-[#C8570F] hover:bg-[#a6450a] text-[#EDE6DA] font-bold text-xs sm:text-sm uppercase tracking-wider rounded-full transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
                         >
-                          <span>{slide.buttonText || 'Garantir Peça'}</span>
-                          <ArrowRight className="w-4 h-4 text-[#EDE6DA] stroke-[3]" />
+                          <span>{slide.buttonText || 'Ver Coleção'}</span>
+                          <ArrowRight className="w-4 h-4 text-[#EDE6DA]" />
                         </button>
 
                         {slide.coupon && (
@@ -686,41 +688,41 @@ export default function SecretOutletTop({
                               e.stopPropagation();
                               setCuponsModalOpen(true);
                             }}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 sm:py-3.5 rounded-full bg-black/60 border border-white/25 text-white hover:border-[#C8570F] hover:text-[#C8570F] transition-colors text-xs sm:text-sm font-mono font-bold cursor-pointer backdrop-blur-xs"
+                            className="hidden sm:inline-flex items-center gap-2 px-4 py-3 rounded-full bg-black/50 border border-white/25 text-white hover:border-[#C8570F] transition-colors text-xs font-mono font-bold cursor-pointer backdrop-blur-xs"
                           >
-                            <Tag className="w-4 h-4 text-[#C8570F]" />
+                            <Tag className="w-3.5 h-3.5 text-[#C8570F]" />
                             <span>Cupom: {slide.coupon}</span>
                           </button>
                         )}
                       </div>
                     </div>
 
-                    {/* Right Side: Huge Price Callout */}
-                    <div className="md:text-right pr-4 sm:pr-10 lg:pr-16 space-y-1 sm:space-y-2">
+                    {/* Right Side: Price Callout (Compact on mobile, bold on desktop) */}
+                    <div className="hidden sm:block md:text-right pr-2 sm:pr-6 lg:pr-12 space-y-1">
                       {slide.oldPrice && (
-                        <div className="flex items-center md:justify-end gap-1.5 text-xs sm:text-base text-neutral-400 line-through font-mono">
+                        <div className="flex items-center md:justify-end gap-1.5 text-xs sm:text-sm text-neutral-400 line-through font-mono">
                           <span>De R$ {slide.oldPrice}</span>
                         </div>
                       )}
 
-                      <span className="text-xs sm:text-base font-bold text-neutral-300 block uppercase tracking-wider">
+                      <span className="text-[11px] sm:text-xs font-bold text-neutral-300 block uppercase tracking-wider">
                         {slide.pricePrefix}
                       </span>
 
                       <div className="flex items-baseline md:justify-end gap-1">
-                        <span className="text-2xl sm:text-4xl font-black text-[#C8570F] font-sans">
+                        <span className="text-xl sm:text-3xl font-black text-[#C8570F] font-sans">
                           R$
                         </span>
-                        <span className="text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black text-white font-sans tracking-tighter leading-none">
+                        <span className="text-4xl sm:text-6xl lg:text-7xl font-black text-white font-sans tracking-tighter leading-none">
                           {slide.price!.split(',')[0]}
                         </span>
-                        <span className="text-2xl sm:text-4xl font-black text-white font-sans">
+                        <span className="text-xl sm:text-3xl font-black text-white font-sans">
                           ,{slide.price!.split(',')[1]}
                         </span>
                       </div>
 
-                      <span className="text-[10px] sm:text-xs md:text-sm font-mono text-neutral-300 block uppercase font-bold tracking-wide">
-                        ou 10x sem juros &bull; 5% no Pix
+                      <span className="text-[10px] sm:text-xs font-mono text-neutral-300 block uppercase tracking-wide">
+                        10x sem juros &bull; 5% no Pix
                       </span>
                     </div>
 

@@ -316,24 +316,24 @@ export default function AramisCatalogSection({
     return (
       <article
         key={product.id}
-        onClick={() => onQuickView(product)}
+        onClick={() => navigateToProduct(product)}
         onMouseEnter={() => setHoveredCardId(product.id)}
         onMouseLeave={() => setHoveredCardId(null)}
-        className={`group relative bg-white transition-all duration-500 flex flex-col justify-between cursor-pointer rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 border shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)] hover:-translate-y-1.5 ${
+        className={`group relative bg-white transition-all duration-300 flex flex-col justify-between cursor-pointer rounded-xl p-2 sm:p-2.5 border hover:border-[#141210]/40 hover:shadow-md ${
           isHighlighted
-            ? 'border-neutral-900/30 ring-2 ring-black/10'
-            : 'border-neutral-200/70 hover:border-black/30'
+            ? 'border-[#141210]/30'
+            : 'border-[#B5AA9C]/35'
         }`}
       >
-        {/* 1. Media Frame: Wider Proportions for Boxy Streetwear Silhouette */}
-        <div className="relative aspect-[3/3.65] w-full bg-[#f6f5f1] overflow-hidden rounded-xl sm:rounded-2xl shadow-inner">
+        {/* 1. Media Frame: Clean Editorial 3:4 Proportions */}
+        <div className="relative aspect-[3/4] w-full bg-[#f4f1ea] overflow-hidden rounded-lg">
           
           {/* Primary & Hover Flip Images */}
           <Image
             src={primaryImage}
             alt={product.name}
             fill
-            className={`object-cover transition-all duration-700 ease-out group-hover:scale-106 ${
+            className={`object-cover transition-all duration-500 ease-out group-hover:scale-103 ${
               isHovered && product.images.length > 1 ? 'opacity-0' : 'opacity-100'
             }`}
             unoptimized
@@ -343,69 +343,46 @@ export default function AramisCatalogSection({
               src={secondaryImage}
               alt={`${product.name} caimento costas`}
               fill
-              className={`object-cover transition-all duration-700 ease-out group-hover:scale-106 ${
+              className={`object-cover transition-all duration-500 ease-out group-hover:scale-103 ${
                 isHovered ? 'opacity-100' : 'opacity-0'
               }`}
               unoptimized
             />
           )}
 
-          {/* Top Left Flag: Organic Pill Badge */}
-          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 z-10 font-mono pointer-events-none flex flex-col gap-1 items-start">
-            <span className="px-2 sm:px-3 py-0.5 sm:py-1 bg-black/85 backdrop-blur-md text-white text-[7.5px] sm:text-[9px] font-bold uppercase tracking-widest rounded-full shadow-md">
-              VINTAMOC &bull; {product.category === 'moletons' ? '400G' : '260G'}
-            </span>
-            {isHighlighted && (
-              <span className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-[#C8570F] text-[#EDE6DA] text-[7.5px] sm:text-[8.5px] font-black uppercase tracking-wider rounded-full shadow-md flex items-center gap-0.5">
-                <Flame className="w-2.5 h-2.5 fill-white" />
-                DESTAQUE
-              </span>
-            )}
-          </div>
-
-          {/* Top Right Floating Action Buttons: Quick View & Heart (Elevated z-30) */}
-          <div className="absolute top-2 sm:top-3 right-2 sm:right-3 z-30 flex items-center gap-1.5">
-            {discountPercent > 0 && (
-              <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 bg-black/90 backdrop-blur-md text-[#C8570F] text-[8px] sm:text-[9.5px] font-black uppercase rounded-full shadow-md border border-[#C8570F]/40 font-mono">
+          {/* Top Left: Single minimal tag (Discount or New) */}
+          <div className="absolute top-2 left-2 z-10 font-mono pointer-events-none">
+            {discountPercent > 0 ? (
+              <span className="px-2 py-0.5 bg-[#141210] text-[#EDE6DA] text-[9.5px] sm:text-[10px] font-bold uppercase rounded-sm">
                 -{discountPercent}%
               </span>
-            )}
-            
-            {/* Botão de Painel Técnico Maximizado */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onQuickView(product);
-              }}
-              className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full flex items-center gap-1 transition-all shadow-md cursor-pointer backdrop-blur-md bg-white/95 text-neutral-800 hover:bg-black hover:text-white hover:scale-105 border border-neutral-200/80 text-[8.5px] sm:text-[10px] font-mono font-bold"
-              title="Abrir Painel Técnico Maximizado"
-              aria-label="Abrir Painel Técnico Maximizado"
-            >
-              <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span className="hidden xs:inline">Painel</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => handleSaveFavorite(product, e)}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all shadow-md cursor-pointer backdrop-blur-md ${
-                isFav
-                  ? 'bg-black text-white scale-105'
-                  : 'bg-white/95 text-neutral-800 hover:bg-black hover:text-white hover:scale-108'
-              }`}
-              title="Salvar nos favoritos"
-              aria-label="Salvar nos favoritos"
-            >
-              <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFav ? 'fill-white text-white' : ''}`} />
-            </button>
+            ) : product.isNew ? (
+              <span className="px-2 py-0.5 bg-[#C8570F] text-[#EDE6DA] text-[9.5px] sm:text-[10px] font-bold uppercase rounded-sm">
+                Novo
+              </span>
+            ) : null}
           </div>
 
-          {/* Hover Quick Size Selector: Floating Rounded Island (Desktop only) */}
-          <div className="absolute inset-x-3 bottom-3 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 hidden sm:block">
-            <div className="bg-white/95 backdrop-blur-lg p-2.5 rounded-2xl border border-neutral-200/90 shadow-2xl flex items-center justify-between gap-2 font-mono text-[10px]">
-              <span className="text-neutral-500 font-bold uppercase hidden sm:inline pl-1">TAM:</span>
-              <div className="flex gap-1.5 flex-1 justify-end flex-wrap">
+          {/* Top Right: Clean Favorite Heart Button */}
+          <button
+            type="button"
+            onClick={(e) => handleSaveFavorite(product, e)}
+            className={`absolute top-2 right-2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm ${
+              isFav
+                ? 'bg-[#141210] text-white'
+                : 'bg-white/85 text-[#141210]/80 hover:bg-[#141210] hover:text-white'
+            }`}
+            title="Salvar nos favoritos"
+            aria-label="Salvar nos favoritos"
+          >
+            <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFav ? 'fill-white text-white' : ''}`} />
+          </button>
+
+          {/* Hover Quick Size Selector (Desktop only) */}
+          <div className="absolute inset-x-2.5 bottom-2.5 z-20 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-1.5 group-hover:translate-y-0 hidden md:block">
+            <div className="bg-white/95 backdrop-blur-md p-2 rounded-lg border border-[#B5AA9C]/40 shadow-lg flex items-center justify-between gap-1.5 font-mono text-[10px]">
+              <span className="text-[#141210]/60 font-bold uppercase pl-1">TAM</span>
+              <div className="flex gap-1 flex-1 justify-end">
                 {['P', 'M', 'G', 'GG', 'XG'].map((s) => {
                   const isAvailable = product.sizes.includes(s as any);
                   return (
@@ -414,12 +391,12 @@ export default function AramisCatalogSection({
                       type="button"
                       disabled={!isAvailable}
                       onClick={(e) => handleQuickAdd(product, s, e)}
-                      className={`w-7 h-7 rounded-full font-black uppercase transition-all cursor-pointer flex items-center justify-center text-xs ${
+                      className={`w-6 h-6 rounded-sm font-bold uppercase transition-colors cursor-pointer flex items-center justify-center text-[10px] ${
                         isAvailable
-                          ? 'bg-neutral-100 hover:bg-black text-neutral-900 hover:text-white shadow-2xs hover:scale-110'
-                          : 'bg-neutral-100/50 text-neutral-300 cursor-not-allowed line-through'
+                          ? 'bg-[#EDE6DA] hover:bg-[#141210] text-[#141210] hover:text-white'
+                          : 'bg-neutral-100 text-neutral-300 cursor-not-allowed line-through'
                       }`}
-                      title={isAvailable ? `Adicionar tamanho ${s} direto` : `Tamanho ${s} esgotado`}
+                      title={isAvailable ? `Adicionar tamanho ${s}` : `Tamanho ${s} esgotado`}
                     >
                       {s}
                     </button>
@@ -431,130 +408,83 @@ export default function AramisCatalogSection({
 
         </div>
 
-        {/* 2. Card Info: Fluid Typography & Price Stack */}
-        <div className="pt-3.5 pb-1 px-1.5 flex flex-col flex-1 justify-between space-y-3">
+        {/* 2. Card Info: Clean Editorial Typography & Price */}
+        <div className="pt-2.5 sm:pt-3 pb-0.5 px-1 flex flex-col flex-1 justify-between space-y-2.5">
           
-          {/* Category, Material & Star Rating */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400 uppercase tracking-widest font-bold">
-              <span>{product.category} &bull; 100% ALGODÃO</span>
-              
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                <span className="font-mono text-[10.5px]">
-                  {product.rating.toFixed(1)}
-                </span>
-              </div>
-            </div>
-
-            <h3 className="text-xs sm:text-sm font-black text-neutral-900 group-hover:text-black transition-colors uppercase line-clamp-2 font-sans tracking-tight leading-snug">
+            <h3 className="text-[12px] sm:text-sm font-bold text-[#141210] line-clamp-2 font-sans leading-snug">
               {product.name}
             </h3>
-          </div>
 
-          {/* Color Swatches (Organic Circular Chips) */}
-          {product.colors && product.colors.length > 0 && (
-            <div className="space-y-1 pt-0.5">
-              <div className="flex items-center justify-between text-[10px] font-mono text-neutral-500 uppercase">
-                <span>Cor: <strong className="text-neutral-900 font-bold">{activeColor?.name}</strong></span>
-                {product.colors.length > 1 && (
-                  <span className="text-[9.5px] text-neutral-400">+{product.colors.length} cores</span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                {product.colors.map((c, idx) => {
+            {/* Compact Color Swatches */}
+            {product.colors && product.colors.length > 0 && (
+              <div className="flex items-center gap-1.5 pt-0.5">
+                {product.colors.slice(0, 4).map((c, idx) => {
                   const isColorActive = selectedColorIdx === idx;
                   return (
                     <button
                       key={c.name}
                       type="button"
                       onClick={(e) => handleColorSelect(product.id, idx, e)}
-                      className={`w-5 h-5 rounded-full border transition-all cursor-pointer ${
+                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border transition-transform cursor-pointer ${
                         isColorActive
-                          ? 'ring-2 ring-black ring-offset-2 scale-110 border-white shadow-xs'
-                          : 'border-neutral-300 hover:scale-110'
+                          ? 'ring-1.5 ring-[#141210] ring-offset-1 border-white'
+                          : 'border-[#B5AA9C]/80 hover:scale-110'
                       }`}
                       style={{ backgroundColor: c.hex }}
-                      title={`Cor ${c.name}`}
+                      title={c.name}
                       aria-label={`Cor ${c.name}`}
                     />
                   );
                 })}
+                {product.colors.length > 4 && (
+                  <span className="text-[9.5px] font-mono text-[#141210]/50">
+                    +{product.colors.length - 4}
+                  </span>
+                )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* Price Stack & Rounded Pill Button */}
-          <div className="pt-1.5 sm:pt-2 border-t border-neutral-100 space-y-1.5 sm:space-y-2.5">
-            
-            <div className="font-mono">
-              <div className="flex items-baseline gap-1.5 sm:gap-2">
-                {product.originalPrice && (
-                  <span className="line-through text-[10px] sm:text-xs text-neutral-400">
+          {/* Price Stack & Clean Action Row */}
+          <div className="pt-2 border-t border-[#EDE6DA] space-y-2">
+            <div className="font-mono leading-tight">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="text-sm sm:text-base font-black text-[#141210]">
+                  R$ {product.price.toFixed(2).replace('.', ',')}
+                </span>
+                {product.originalPrice && product.originalPrice > product.price && (
+                  <span className="line-through text-[10px] sm:text-xs text-[#141210]/40">
                     R$ {product.originalPrice.toFixed(2).replace('.', ',')}
                   </span>
                 )}
-                <span className="text-sm sm:text-lg font-black text-black">
-                  R$ {product.price.toFixed(2).replace('.', ',')}
-                </span>
               </div>
-
-              <span className="text-[9px] sm:text-[10.5px] text-neutral-600 block font-mono line-clamp-1">
-                ou 10x de R$ {installmentVal} sem juros
+              <div className="text-[10px] sm:text-[11px] text-[#C8570F] font-semibold mt-0.5">
+                R$ {pixPrice} no Pix
+              </div>
+              <span className="text-[9.5px] text-[#141210]/55 hidden sm:block mt-0.5">
+                10x de R$ {installmentVal} sem juros
               </span>
-
-              {/* Pix Discount Callout Pill */}
-              <div className="mt-1 inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 bg-emerald-50 text-emerald-800 text-[8.5px] sm:text-[10px] font-bold rounded-full">
-                <span>R$ {pixPrice} no Pix (5% OFF)</span>
-              </div>
             </div>
 
-            {/* Quick Buy & Action Buttons: Rounded Pill Bar */}
-            <div className="pt-0.5 sm:pt-1 flex items-center gap-1.5 sm:gap-2">
+            {/* Mobile-Friendly Touch Action Bar */}
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={(e) => handleDirectBuy(product, product.sizes[0] || 'M', e)}
-                className="flex-1 py-1.5 sm:py-2.5 px-2 sm:px-4 bg-black hover:bg-neutral-800 text-white font-bold text-[10px] sm:text-xs uppercase rounded-full transition-all flex items-center justify-center gap-1 cursor-pointer shadow-sm hover:shadow-lg active:scale-95"
+                className="flex-1 min-h-[36px] sm:min-h-[38px] px-2.5 bg-[#141210] hover:bg-[#C8570F] text-[#EDE6DA] font-bold text-[10.5px] sm:text-xs uppercase tracking-wide rounded-lg transition-colors flex items-center justify-center cursor-pointer active:scale-97"
               >
-                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C8570F]" />
-                <span>Comprar</span>
+                Comprar
               </button>
 
               <button
                 type="button"
                 onClick={(e) => handleQuickAdd(product, product.sizes[0] || 'M', e)}
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 hover:text-black flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
+                className="w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-lg bg-[#EDE6DA]/70 hover:bg-[#141210] text-[#141210] hover:text-[#EDE6DA] flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 active:scale-95"
                 title="Adicionar à sacola"
                 aria-label="Adicionar à sacola"
               >
-                <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onQuickView(product);
-                }}
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
-                title="Abrir Painel Técnico Maximizado"
-                aria-label="Abrir Painel Técnico Maximizado"
-              >
-                <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateToProduct(product);
-                }}
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black hover:bg-[#C8570F] text-white hover:text-white flex items-center justify-center transition-all cursor-pointer flex-shrink-0 shadow-xs"
-                title="Ver catálogo da peça com animação cinética"
-                aria-label="Ver catálogo da peça com animação cinética"
-              >
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ShoppingBag className="w-4 h-4" />
               </button>
             </div>
 
@@ -582,19 +512,16 @@ export default function AramisCatalogSection({
       {/* ========================================================
           1. HEADER EDITORIAL ARAMIS & CONTROLES DE VITRINE
           ======================================================== */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-neutral-200/80 shadow-[0_4px_25px_rgba(0,0,0,0.03)] space-y-5">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#B5AA9C]/35 space-y-4">
         
         {/* Title, Kicker & Stats */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 mb-2">
-              <span className="w-2 h-2 rounded-full bg-[#111111]" />
-              <span className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-neutral-600 font-bold">
-                CONFECÇÃO PRÓPRIA (MONTES CLAROS - MG) &bull; ARAMIS EDITORIAL
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900 font-sans">
-              CATÁLOGO & VITRINE EXCLUSIVA
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#A89F82] font-bold block mb-1">
+              Ateliê VintaMOC &bull; Montes Claros, MG
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-[#141210] font-sans">
+              Coleção Atual
             </h2>
           </div>
 
@@ -893,152 +820,105 @@ export default function AramisCatalogSection({
       </div>
 
       {/* ========================================================
-          2. PEÇA FLAGSHIP EM DESTAQUE EDITORIAL (CARD ORGÂNICO ESCULPIDO)
-          (Exibida apenas na visão inicial geral sem filtros ativos)
+          2. DESTAQUE DA COLEÇÃO (CLEAN EDITORIAL SPOTLIGHT)
           ======================================================== */}
       {flagshipProduct && selectedCategory === 'todos' && (!selectedSize || selectedSize === 'todos') && !searchQuery.trim() && sortBy === 'relevance' && (
-        <div className="w-full bg-gradient-to-br from-white via-[#faf9f6] to-[#f4f2ec] border border-neutral-200/90 rounded-[24px] overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.05)] p-4 sm:p-5 lg:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center">
+        <div className="w-full bg-white border border-[#B5AA9C]/40 rounded-2xl overflow-hidden p-4 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
             
-            {/* Left 4 cols: Compact Rounded-2xl Hero Image (Abre a Aba da Roupa) */}
+            {/* Left 4 cols: Clean Photo */}
             <div
-              onClick={() => onQuickView(flagshipProduct)}
-              className="lg:col-span-4 relative aspect-[4/4.2] max-h-[360px] w-full rounded-2xl overflow-hidden bg-neutral-200 group shadow-md cursor-pointer"
+              onClick={() => navigateToProduct(flagshipProduct)}
+              className="lg:col-span-4 relative aspect-[4/4.2] max-h-[340px] w-full rounded-xl overflow-hidden bg-[#f4f1ea] group cursor-pointer"
             >
               <Image
                 src={flagshipProduct.images[0]}
                 alt={flagshipProduct.name}
                 fill
-                className="object-cover group-hover:scale-106 transition-transform duration-700 ease-out"
+                className="object-cover group-hover:scale-103 transition-transform duration-500 ease-out"
                 unoptimized
               />
-              <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 items-start font-mono">
-                <span className="px-2.5 py-1 bg-[#141210] text-[#C8570F] text-[9px] font-black uppercase tracking-widest rounded-full shadow-lg border border-[#C8570F]/40 flex items-center gap-1">
-                  <Award className="w-3 h-3 text-[#C8570F]" />
-                  PEÇA DO DROP // DESTAQUE
-                </span>
-                <span className="px-2.5 py-0.5 bg-white/95 backdrop-blur-md text-black text-[8.5px] font-bold uppercase rounded-full shadow-sm">
-                  GRAMATURA 260G HEAVYWEIGHT
-                </span>
-              </div>
-              <div className="absolute bottom-3 left-3 z-10 font-mono text-[9.5px] text-white bg-black/85 backdrop-blur-md px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5 border border-white/20">
-                <Eye className="w-3 h-3 text-[#C8570F]" />
-                <span>Clique para ver detalhes</span>
-              </div>
+              <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#141210] text-[#EDE6DA] text-[9.5px] font-mono font-bold uppercase tracking-wider rounded-sm">
+                Destaque da Semana
+              </span>
             </div>
 
-            {/* Right 8 cols: Technical Details, Story & Instant Buy */}
+            {/* Right 8 cols: Authentic Story & Clean Actions */}
             <div className="lg:col-span-8 space-y-3.5">
               
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-500 uppercase font-bold">
-                  <span>CONFECÇÃO AUTORAL</span>
-                  <span>&bull;</span>
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold">
-                    <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                    <span>4.9</span>
-                    <span className="text-neutral-500 font-normal">(48)</span>
-                  </div>
-                </div>
+                <span className="text-[10.5px] font-mono text-[#A89F82] uppercase font-bold tracking-widest block">
+                  Confecção Própria &bull; Algodão 260g/m²
+                </span>
 
                 <h3
-                  onClick={() => onQuickView(flagshipProduct)}
-                  className="text-xl sm:text-2xl lg:text-3xl font-black uppercase tracking-tight text-neutral-900 font-sans leading-tight cursor-pointer hover:text-neutral-700 transition-colors"
+                  onClick={() => navigateToProduct(flagshipProduct)}
+                  className="text-xl sm:text-2xl lg:text-3xl font-black uppercase tracking-tight text-[#141210] font-sans leading-tight cursor-pointer hover:text-[#C8570F] transition-colors"
                 >
                   {flagshipProduct.name}
                 </h3>
 
-                <p className="text-xs text-neutral-600 font-sans leading-relaxed line-clamp-2">
+                <p className="text-xs sm:text-sm text-[#141210]/70 font-sans leading-relaxed line-clamp-2 max-w-2xl">
                   {flagshipProduct.description}
                 </p>
               </div>
 
-              {/* 4 Technical Feature Badges (Compact 4-col on desktop) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div className="p-2.5 bg-white/90 border border-neutral-200/70 rounded-xl shadow-2xs">
-                  <span className="block text-[9px] font-mono text-neutral-400 uppercase font-bold">Material</span>
-                  <strong className="text-[11px] font-black text-neutral-900">Algodão 260g/m²</strong>
-                </div>
-                <div className="p-2.5 bg-white/90 border border-neutral-200/70 rounded-xl shadow-2xs">
-                  <span className="block text-[9px] font-mono text-neutral-400 uppercase font-bold">Gola</span>
-                  <strong className="text-[11px] font-black text-neutral-900">Canelada 3cm</strong>
-                </div>
-                <div className="p-2.5 bg-white/90 border border-neutral-200/70 rounded-xl shadow-2xs">
-                  <span className="block text-[9px] font-mono text-neutral-400 uppercase font-bold">Tinturaria</span>
-                  <strong className="text-[11px] font-black text-neutral-900">Acid Wash Vintage</strong>
-                </div>
-                <div className="p-2.5 bg-white/90 border border-neutral-200/70 rounded-xl shadow-2xs">
-                  <span className="block text-[9px] font-mono text-neutral-400 uppercase font-bold">Modelagem</span>
-                  <strong className="text-[11px] font-black text-neutral-900">Boxy Drop Shoulder</strong>
-                </div>
+              {/* Subtle Specs Line */}
+              <div className="flex flex-wrap gap-2 text-[11px] font-mono text-[#141210]/80">
+                <span className="px-2.5 py-1 bg-[#EDE6DA]/70 rounded-md">Algodão 260g/m²</span>
+                <span className="px-2.5 py-1 bg-[#EDE6DA]/70 rounded-md">Gola Canelada 3cm</span>
+                <span className="px-2.5 py-1 bg-[#EDE6DA]/70 rounded-md">Lavagem Acid Wash</span>
+                <span className="px-2.5 py-1 bg-[#EDE6DA]/70 rounded-md">Corte Boxy</span>
               </div>
 
               {/* Price Stack & Buy Action */}
-              <div className="pt-2.5 border-t border-neutral-200/80 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 font-mono">
-                  <div className="flex items-baseline gap-2.5">
-                    {flagshipProduct.originalPrice && (
-                      <span className="line-through text-sm text-neutral-400">
-                        R$ {flagshipProduct.originalPrice.toFixed(2).replace('.', ',')}
-                      </span>
-                    )}
-                    <span className="text-2xl sm:text-3xl font-black text-black">
-                      R$ {flagshipProduct.price.toFixed(2).replace('.', ',')}
+              <div className="pt-3 border-t border-[#EDE6DA] space-y-3">
+                <div className="flex flex-wrap items-baseline gap-2.5 font-mono">
+                  <span className="text-2xl sm:text-3xl font-black text-[#141210]">
+                    R$ {flagshipProduct.price.toFixed(2).replace('.', ',')}
+                  </span>
+                  {flagshipProduct.originalPrice && (
+                    <span className="line-through text-sm text-[#141210]/40">
+                      R$ {flagshipProduct.originalPrice.toFixed(2).replace('.', ',')}
                     </span>
-                    <span className="px-3 py-1 bg-[#C8570F] text-[#EDE6DA] text-xs font-black uppercase rounded-full shadow-xs">
-                      5% OFF NO PIX: R$ {(flagshipProduct.price * 0.95).toFixed(2).replace('.', ',')}
-                    </span>
-                  </div>
-
-                  <span className="text-xs text-neutral-500 font-bold">
-                    ou 10x de R$ {(flagshipProduct.price / 10).toFixed(2).replace('.', ',')} sem juros
+                  )}
+                  <span className="text-xs font-bold text-[#C8570F]">
+                    R$ {(flagshipProduct.price * 0.95).toFixed(2).replace('.', ',')} no Pix (5% OFF)
                   </span>
                 </div>
 
-                {/* Instant Size Selector Buttons (Organic Pills) */}
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-xs font-mono text-neutral-500 uppercase font-bold">Escolha seu tamanho:</span>
-                  <div className="flex gap-2">
-                    {flagshipProduct.sizes.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={(e) => handleDirectBuy(flagshipProduct, s, e)}
-                        className="w-10 h-10 bg-white hover:bg-black text-black hover:text-white font-mono text-xs font-black uppercase rounded-full transition-all cursor-pointer border border-neutral-300 shadow-2xs hover:scale-105 flex items-center justify-center"
-                        title={`Comprar no tamanho ${s}`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
+                {/* Quick Size Chips */}
+                <div className="flex items-center gap-2 font-mono text-xs flex-wrap">
+                  <span className="text-[10px] text-[#141210]/55 uppercase font-bold">Tamanhos:</span>
+                  {flagshipProduct.sizes.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={(e) => handleDirectBuy(flagshipProduct, s, e)}
+                      className="w-9 h-9 rounded-lg bg-[#EDE6DA]/60 hover:bg-[#141210] text-[#141210] hover:text-[#EDE6DA] font-bold transition-colors cursor-pointer"
+                      title={`Comprar no tamanho ${s}`}
+                    >
+                      {s}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={(e) => handleDirectBuy(flagshipProduct, flagshipProduct.sizes[1] || 'M', e)}
-                    className="flex-1 py-4 px-6 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xl hover:shadow-2xl active:scale-98"
+                    className="sm:flex-1 py-3.5 px-6 bg-[#141210] hover:bg-[#C8570F] text-[#EDE6DA] font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Zap className="w-4 h-4 text-[#C8570F]" />
-                    <span>Garantir Peça Flagship</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onQuickView(flagshipProduct)}
-                    className="py-4 px-6 bg-white hover:bg-neutral-100 text-black font-bold text-xs uppercase rounded-full transition-all cursor-pointer border border-neutral-300 shadow-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span>Painel Maximizado</span>
+                    <span>Comprar Agora</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => navigateToProduct(flagshipProduct)}
-                    className="py-4 px-6 bg-[#141210] hover:bg-[#C8570F] hover:text-[#EDE6DA] text-[#EDE6DA] font-bold text-xs uppercase rounded-full transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5 font-mono"
+                    className="py-3.5 px-6 bg-[#EDE6DA]/60 hover:bg-[#EDE6DA] text-[#141210] font-bold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <ArrowRight className="w-4 h-4" />
-                    <span>Ver Catálogo</span>
+                    <span>Ver Detalhes</span>
                   </button>
                 </div>
 
@@ -1079,14 +959,6 @@ export default function AramisCatalogSection({
             Ver Todas as Peças
           </button>
         </div>
-      )}
-
-      {/* ========================================================
-          4. DESTAQUE ESPECIAL MOBILE: IPHONE 18 PRO MAX SHOWCASE
-          (Exibido no rodapé do catálogo para não quebrar os filtros)
-          ======================================================== */}
-      {selectedCategory === 'todos' && (!selectedSize || selectedSize === 'todos') && !searchQuery.trim() && (
-        <VintaMocMobileShowcase />
       )}
 
     </section>
